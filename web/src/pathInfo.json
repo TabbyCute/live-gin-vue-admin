@@ -85,5 +85,13 @@
   "/src/plugin/auto/view/installPlugin/index.vue": "Index",
   "/src/plugin/auto/view/pubPlug/pubPlug.vue": "PubPlug",
   "/src/plugin/auto/view/skills/index.vue": "Index",
-  "/src/plugin/email/view/index.vue": "Email"
+  "/src/plugin/email/view/index.vue": "Email",
+  "/src/plugin/im/components/ActionDialog.vue": "ActionDialog",
+  "/src/plugin/im/components/FieldInput.vue": "FieldInput",
+  "/src/plugin/im/components/MessageContent.vue": "MessageContent",
+  "/src/plugin/im/view/Monitor.vue": "Monitor",
+  "/src/plugin/im/view/Profile.vue": "Profile",
+  "/src/plugin/im/view/Publish.vue": "Publish",
+  "/src/plugin/im/view/ResourceList.vue": "ResourceList",
+  "/src/plugin/im/view/index.vue": "ImManagement"
 }

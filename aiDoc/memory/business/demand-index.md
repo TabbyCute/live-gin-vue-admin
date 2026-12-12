@@ -6,4 +6,4 @@
 
 ## Done
 
-- 暂无
+- [可选的 IM 管理模块与 YAML 配置](done/openim-admin.md)

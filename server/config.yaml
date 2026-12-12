@@ -92,6 +92,90 @@ system:
     #  禁用自动迁移数据库表结构，生产环境建议设为true，手动迁移
     disable-auto-migrate: true
 
+# OpenIM Chat v1.8.4-patch.5。im 下的连接均属于 IM 栈，独立于管理后台的数据库和缓存。
+admin-web:
+    address: 127.0.0.1:11002
+    dist: ../web/dist
+im:
+    enabled: true
+    monitor-origin: http://127.0.0.1:13000 # 本地只读 Grafana，留空可只展示业务统计
+    monitor-password: "o4LkQk_q5-I6ZZ6mpMNuuOUe9qG2CUx1-GPYOVlNy7ayi7XG4y2WoO9e" # Grafana 只读账号 im-viewer 的密码
+
+    # 对应官方 share.yml，Server Secret 用于向 IM Server 换取 imToken。
+    server-api-url: http://127.0.0.1:10002
+    server-admin-user-id: imAdmin
+    server-secret: "TabbyCute"
+    chat-admins: [chatAdmin] # 官方 Chat 初始化的管理员账号列表
+    proxy-header: "" # 留空使用连接来源 IP；可信代理可设置 X-Real-IP
+
+    # 本机 Go 进程经映射端口连接现有 IM 容器。迁移现有账号和会话时沿用原数据库和 Redis DB。
+    mongodb:
+        uri: "" # 设置 URI 时优先于 address 和账号密码
+        address: ["127.0.0.1:37017"]
+        database: openim_v3
+        authSource: openim_v3
+        username: openIM
+        password: "openIM123"
+        maxPoolSize: 100
+        maxRetry: 10
+    redis:
+        address: ["127.0.0.1:16379"]
+        username: ""
+        password: "openIM123"
+        db: 0
+        clusterMode: false
+        maxRetry: 10
+    discovery:
+        rpcService:
+            chat: chat-rpc-service
+            admin: admin-rpc-service
+
+    # 客户端 HTTP 读取 chat-api-chat。嵌入模式中的管理调用和 RPC 使用进程内连接。
+    chat-api-chat:
+        api:
+            listenIP: 0.0.0.0
+            ports: [10008]
+    chat-rpc-admin:
+        secret: "chat123" # Chat 令牌签名密钥
+        tokenPolicy:
+            expire: 90 # 天
+    chat-rpc-chat:
+        allowRegister: true
+        verifyCode:
+            len: 6
+            validTime: 300 # 秒
+            validCount: 5 # 单个验证码允许的校验失败次数
+            uintTime: 86400 # 官方字段名，单位为秒
+            maxCount: 10 # 上述窗口内的发送次数配置
+            superCode: "666666" # 仅本地测试使用；正式注册按实际渠道配置下方短信或邮件
+            phone:
+                use: "" # 使用阿里云短信时填 ali
+                ali:
+                    endpoint: ""
+                    accessKeyId: ""
+                    accessKeySecret: ""
+                    signName: ""
+                    verificationCodeTemplateCode: ""
+            mail:
+                enable: false
+                title: ""
+                senderMail: ""
+                senderAuthorizationCode: ""
+                smtpAddr: ""
+                smtpPort: 0
+        liveKit: # 启用音视频时配置；url 会返回给客户端
+            url: "ws://127.0.0.1:7880"
+            key: "APIGPW3gnFTzqHH"
+            secret: "23ztfSqsfQ8hKkHzHTl3Z4bvaxro0snjk5jwbp5p6Q3"
+    log:
+        storageLocation: ./log/openim-chat/
+        rotationTime: 24 # 小时
+        remainRotationCount: 2
+        remainLogLevel: 3
+        isStdout: true
+        isJson: false
+        isSimplify: true
+
 # captcha configuration
 captcha:
     key-long: 6

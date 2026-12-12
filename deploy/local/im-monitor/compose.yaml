@@ -1,0 +1,35 @@
+name: gva-im-monitor
+services:
+  prometheus:
+    image: prom/prometheus:v2.45.6
+    restart: unless-stopped
+    volumes:
+      - ${IM_MONITOR_DIR}/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    networks: [monitor, im]
+  grafana:
+    image: grafana/grafana:11.0.1
+    restart: unless-stopped
+    ports: ["127.0.0.1:13000:3000"]
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${IM_GRAFANA_ADMIN_PASSWORD:?required}
+      GF_SECURITY_ALLOW_EMBEDDING: "true"
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_SERVER_ROOT_URL: http://127.0.0.1:11002/api/im/dashboard/
+      GF_SERVER_SERVE_FROM_SUB_PATH: "true"
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ${IM_MONITOR_DIR}/datasource.yml:/etc/grafana/provisioning/datasources/openim.yml:ro
+      - ${IM_MONITOR_DIR}/provider.yml:/etc/grafana/provisioning/dashboards/openim.yml:ro
+      - ${IM_MONITOR_DIR}/dashboard.json:/var/lib/openim/dashboard.json:ro
+    networks: [monitor]
+networks:
+  monitor: {}
+  im:
+    external: true
+    name: ${IM_DOCKER_NETWORK}
+volumes:
+  grafana-data: {}
+  prometheus-data: {}

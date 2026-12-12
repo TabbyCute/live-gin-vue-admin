@@ -43,6 +43,9 @@ func (menuService *MenuService) getMenuTreeMap(authorityId uint) (treeMap map[ui
 	}
 
 	for i := range baseMenu {
+		if baseMenu[i].Name == "im" && (global.GVA_VP == nil || !global.GVA_VP.GetBool("im.enabled")) {
+			continue
+		}
 		allMenus = append(allMenus, system.SysMenu{
 			SysBaseMenu: baseMenu[i],
 			AuthorityId: authorityId,

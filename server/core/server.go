@@ -1,7 +1,9 @@
 package core
 
 import (
+	"context"
 	"fmt"
+	plugins "github.com/flipped-aurora/gin-vue-admin/server/utils/plugin/v2"
 	"time"
 
 	"github.com/flipped-aurora/gin-vue-admin/server/global"
@@ -30,6 +32,19 @@ func RunServer() {
 	}
 
 	Router := initialize.Routers()
+	defer func() {
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		for _, plugin := range plugins.Registered() {
+			if closer, ok := plugin.(interface{ Shutdown(context.Context) error }); ok {
+				if err := closer.Shutdown(ctx); err != nil {
+					global.GVA_LOG.Error("插件关闭异常", zap.Error(err))
+				}
+			}
+		}
+	}()
+	stopWeb := serveAdminWeb(Router)
+	defer stopWeb()
 	address := fmt.Sprintf(":%d", global.GVA_CONFIG.System.Addr)
 	mcpBaseURL := mcpTool.ResolveMCPServiceURL()
 
